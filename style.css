@@ -912,3 +912,15 @@ html { scroll-behavior: smooth; }
     transition: none !important;
   }
 }
+
+/* Garde le texte bien lisible sur le bouton jaune au survol */
+.nav-links .nav-contact,
+.nav-links .nav-contact:hover,
+.nav-links .nav-contact:focus-visible {
+  color: var(--night);
+  background: var(--yellow);
+}
+
+.nav-links .nav-contact:hover {
+  background: #ffeb75;
+}
