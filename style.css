@@ -889,15 +889,30 @@ html { scroll-behavior: smooth; }
   }
 }
 
-.nav-links .nav-contact {
+.nav-links .nav-contact,
+.nav-links .nav-contact:link,
+.nav-links .nav-contact:visited,
+.nav-links .nav-contact:hover,
+.nav-links .nav-contact:focus,
+.nav-links .nav-contact:focus-visible,
+.nav-links .nav-contact:active {
+  color: #111827;
+  background: var(--yellow);
   border-radius: 999px;
   padding: 9px 18px;
   box-shadow: 0 6px 18px rgba(253, 224, 71, 0.18);
 }
 
+.nav-links .nav-contact:hover,
+.nav-links .nav-contact:focus-visible {
+  color: #111827;
+  background: #ffeb75;
+}
+
 .nav-links .nav-contact span {
   display: inline-block;
   margin-left: 6px;
+  color: #111827;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -911,16 +926,4 @@ html { scroll-behavior: smooth; }
   .nav-links .nav-contact span {
     transition: none !important;
   }
-}
-
-/* Garde le texte bien lisible sur le bouton jaune au survol */
-.nav-links .nav-contact,
-.nav-links .nav-contact:hover,
-.nav-links .nav-contact:focus-visible {
-  color: var(--night);
-  background: var(--yellow);
-}
-
-.nav-links .nav-contact:hover {
-  background: #ffeb75;
 }
