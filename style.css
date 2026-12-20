@@ -189,7 +189,10 @@ img { display: block; max-width: 100%; }
 
 /* Étapes PC et configurations */
 .build-steps { display:grid;grid-template-columns:repeat(3,1fr);gap:18px; }
-.build-step { padding:30px;background:white;color:var(--ink);border:1px solid #dce3eb;border-radius:13px;transition:transform .3s,box-shadow .3s,border-color .3s; }
+.build-step { position:relative;overflow:hidden;padding:30px;background:linear-gradient(160deg,#ffffff 0%,#fffdf4 100%);color:var(--ink);border:1px solid #dce3eb;border-radius:13px;transition:transform .3s,box-shadow .3s,border-color .3s; }
+.build-step::before { content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--yellow),var(--red));opacity:0;transition:opacity .25s ease; }
+.build-step:hover { transform:translateY(-7px);box-shadow:0 22px 50px rgba(16,30,50,.14);border-color:var(--yellow); }
+.build-step:hover::before { opacity:1; }
 .build-icon { width:54px;height:54px;display:grid;place-items:center;border-radius:13px;background:#fff1c2;color:#8c6500;font-size:1.7rem;margin-bottom:26px; }
 .step-tag { display:block;color:#a1aaba;font-size:.64rem;letter-spacing:.14em;font-weight:700;margin-bottom:8px; }
 .build-step h3 { font:600 1.4rem var(--font-title); }
@@ -928,25 +931,3 @@ html { scroll-behavior: smooth; }
   }
 }
 
-/* Effet dégradé et barre lumineuse au survol des 3 étapes */
-.build-step {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(155deg, #ffffff 0%, #f7f9fc 100%);
-}
-
-.build-step::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--yellow), var(--red));
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.build-step:hover::before {
-  opacity: 1;
-}
