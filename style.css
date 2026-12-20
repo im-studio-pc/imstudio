@@ -927,3 +927,26 @@ html { scroll-behavior: smooth; }
     transition: none !important;
   }
 }
+
+/* Effet dégradé et barre lumineuse au survol des 3 étapes */
+.build-step {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #ffffff 0%, #f7f9fc 100%);
+}
+
+.build-step::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--yellow), var(--red));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.build-step:hover::before {
+  opacity: 1;
+}
