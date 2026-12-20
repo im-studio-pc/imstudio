@@ -1,154 +1,379 @@
-/* ==========================================================
-   1. MENU BURGER (mobile)
-   Ouvre et ferme le menu quand on clique sur le bouton burger.
-   ========================================================== */
-const burger = document.getElementById("burger");
-const navLinks = document.getElementById("nav-links");
 
-burger.addEventListener("click", function () {
-    const ouvert = navLinks.classList.toggle("open");
-    burger.classList.toggle("active", ouvert);
-    burger.setAttribute("aria-expanded", ouvert);
-});
+/* =========================================================
+   IM STUDIO — JAVASCRIPT PARTAGÉ
+   Menu mobile, progression, animations et formulaire
+   ========================================================= */
 
-/* ==========================================================
-   2. DÉFILEMENT FLUIDE (smooth scroll)
-   Quand on clique sur un lien du menu (ou un bouton avec un "#"),
-   la page glisse doucement jusqu'à la section.
-   Le menu mobile se referme automatiquement après le clic.
-   ========================================================== */
-const liensInternes = document.querySelectorAll('a[href^="#"]');
+document.addEventListener("DOMContentLoaded", function () {
+  const navbar = document.getElementById("navbar");
+  const burger = document.getElementById("burger");
+  const navLinks = document.getElementById("nav-links");
+  const progressBar = document.querySelector(".reading-progress");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-liensInternes.forEach(function (lien) {
-    lien.addEventListener("click", function (event) {
-        const cible = lien.getAttribute("href");
+  /* Effet glass renforcé après le début du défilement */
+  function updateScrollUI() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
 
-        // Ignore les liens vides comme href="#" (boutons "Voir le projet")
-        if (cible === "#") {
-            event.preventDefault();
-            return;
-        }
+    if (navbar) navbar.classList.toggle("scrolled", scrollTop > 20);
 
-        const section = document.querySelector(cible);
-        if (!section) return;
+    if (progressBar) {
+      const progress = scrollable > 0 ? (scrollTop / scrollable) * 100 : 0;
+      progressBar.style.width = progress + "%";
+    }
+  }
 
-        event.preventDefault();
+  updateScrollUI();
+  window.addEventListener("scroll", updateScrollUI, { passive: true });
 
-        // Hauteur de la barre fixe, pour ne pas cacher le titre de la section
-        const hauteurMenu = document.getElementById("navbar").offsetHeight;
-        const position = section.getBoundingClientRect().top + window.scrollY - hauteurMenu;
+  /* Ouverture et fermeture du menu burger */
+  function closeMenu() {
+    if (!burger || !navLinks) return;
 
-        window.scrollTo({ top: position, behavior: "smooth" });
+    navLinks.classList.remove("open");
+    burger.classList.remove("active");
+    burger.setAttribute("aria-expanded", "false");
+    burger.setAttribute("aria-label", "Ouvrir le menu");
+  }
 
-        // Referme le menu burger
-        navLinks.classList.remove("open");
-        burger.classList.remove("active");
-        burger.setAttribute("aria-expanded", "false");
+  if (burger && navLinks) {
+    burger.addEventListener("click", function () {
+      const isOpen = navLinks.classList.toggle("open");
+
+      burger.classList.toggle("active", isOpen);
+      burger.setAttribute("aria-expanded", String(isOpen));
+      burger.setAttribute("aria-label", isOpen ? "Fermer le menu" : "Ouvrir le menu");
     });
-});
 
-/* ==========================================================
-   3. FORMULAIRE DE CONTACT : VALIDATION + ENVOI FORMSPREE
-   Vérifie les champs, envoie les données via Formspree et
-   affiche un message de confirmation ou d'erreur.
-   ========================================================== */
-const FORMSPREE_URL = "https://formspree.io/f/xvkraawp";
-
-const formulaire = document.getElementById("contact-form");
-const messageSucces = document.getElementById("form-success");
-
-// Affiche ou efface une erreur sous un champ
-function afficherErreur(idChamp, texte) {
-    const champ = document.getElementById(idChamp);
-    const zoneErreur = document.getElementById("erreur-" + idChamp);
-    zoneErreur.textContent = texte;
-    champ.parentElement.classList.toggle("invalid", texte !== "");
-}
-
-if (formulaire) {
-    formulaire.addEventListener("submit", function (event) {
-        event.preventDefault();
-        messageSucces.textContent = "";
-        messageSucces.classList.remove("is-error");
-
-        const nom = document.getElementById("nom").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const projet = document.getElementById("projet").value;
-        const message = document.getElementById("message").value.trim();
-
-        let valide = true;
-
-        // Vérification du nom
-        if (nom.length < 2) {
-            afficherErreur("nom", "Merci d'entrer votre nom.");
-            valide = false;
-        } else {
-            afficherErreur("nom", "");
-        }
-
-        // Vérification de l'email (format simple)
-        const formatEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!formatEmail.test(email)) {
-            afficherErreur("email", "Merci d'entrer une adresse email valide.");
-            valide = false;
-        } else {
-            afficherErreur("email", "");
-        }
-
-        // Vérification du type de projet
-        if (projet === "") {
-            afficherErreur("projet", "Merci de choisir un type de projet.");
-            valide = false;
-        } else {
-            afficherErreur("projet", "");
-        }
-
-        // Vérification du message
-        if (message.length < 10) {
-            afficherErreur("message", "Votre message doit faire au moins 10 caractères.");
-            valide = false;
-        } else {
-            afficherErreur("message", "");
-        }
-
-        // Si tout est valide : envoi vers Formspree
-        if (valide) {
-            const bouton = formulaire.querySelector('button[type="submit"]');
-            const texteBoutonInitial = bouton.textContent;
-
-            bouton.disabled = true;
-            bouton.textContent = "Envoi en cours...";
-
-            fetch(FORMSPREE_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Accept": "application/json"
-                },
-                body: JSON.stringify({
-                    nom: nom,
-                    email: email,
-                    projet: projet,
-                    message: message
-                })
-            })
-            .then(function (reponse) {
-                if (reponse.ok) {
-                    messageSucces.textContent = "Merci " + nom + " ! Votre message a bien été envoyé, je vous réponds très vite.";
-                    formulaire.reset();
-                } else {
-                    messageSucces.classList.add("is-error");
-                    messageSucces.textContent = "Oups, un problème est survenu lors de l'envoi. Vous pouvez aussi me contacter directement.";
-                }
-            })
-            .catch(function () {
-                messageSucces.classList.add("is-error");
-                messageSucces.textContent = "Erreur de connexion. Réessayez ou passez par le contact direct.";
-            })
-            .finally(function () {
-                bouton.disabled = false;
-                bouton.textContent = texteBoutonInitial;
-            });
-        }
+    navLinks.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", closeMenu);
     });
-}
+
+    document.addEventListener("click", function (event) {
+      if (!navLinks.contains(event.target) && !burger.contains(event.target)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        closeMenu();
+        burger.focus();
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 720) closeMenu();
+    });
+  }
+
+  /* =========================================================
+     TILT 3D ET REFLET LUMINEUX
+     Cartes existantes : Création digitale et Assemblage personnalisé
+     ========================================================= */
+
+  const universeCards = document.querySelectorAll(".universe-card");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const compactScreen = window.matchMedia("(max-width: 720px)");
+
+  if (!reduceMotion && finePointer.matches && !compactScreen.matches) {
+    universeCards.forEach(function (card) {
+      let bounds = null;
+      let frameRequested = false;
+      let latestX = 0;
+      let latestY = 0;
+
+      function updateCardPointer() {
+        frameRequested = false;
+
+        if (!bounds) bounds = card.getBoundingClientRect();
+
+        const localX = Math.max(0, Math.min(1, (latestX - bounds.left) / bounds.width));
+        const localY = Math.max(0, Math.min(1, (latestY - bounds.top) / bounds.height));
+
+        const tiltX = (localY - 0.5) * -9;
+        const tiltY = (localX - 0.5) * 7;
+
+        card.style.setProperty("--pointer-x", (localX * 100).toFixed(2) + "%");
+        card.style.setProperty("--pointer-y", (localY * 100).toFixed(2) + "%");
+        card.style.setProperty("--tilt-x", tiltX.toFixed(2) + "deg");
+        card.style.setProperty("--tilt-y", tiltY.toFixed(2) + "deg");
+
+        card.classList.add("is-tilting");
+      }
+
+      card.addEventListener("pointerenter", function (event) {
+        if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+
+        bounds = card.getBoundingClientRect();
+      }, { passive: true });
+
+      card.addEventListener("pointermove", function (event) {
+        if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+
+        latestX = event.clientX;
+        latestY = event.clientY;
+
+        if (!frameRequested) {
+          frameRequested = true;
+          window.requestAnimationFrame(updateCardPointer);
+        }
+      }, { passive: true });
+
+      function resetCardPointer() {
+        bounds = null;
+
+        card.classList.remove("is-tilting");
+
+        card.style.setProperty("--pointer-x", "50%");
+        card.style.setProperty("--pointer-y", "50%");
+        card.style.setProperty("--tilt-x", "0deg");
+        card.style.setProperty("--tilt-y", "0deg");
+      }
+
+      card.addEventListener("pointerleave", resetCardPointer, { passive: true });
+      card.addEventListener("pointercancel", resetCardPointer, { passive: true });
+
+      /* Animation courte lors de la pression */
+      card.addEventListener("pointerdown", function () {
+        card.classList.add("is-pressed");
+      }, { passive: true });
+
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (eventName) {
+        card.addEventListener(eventName, function () {
+          card.classList.remove("is-pressed");
+        }, { passive: true });
+      });
+
+      /* Feedback visuel au focus clavier */
+      card.addEventListener("focusin", function () {
+        card.style.setProperty("--pointer-x", "50%");
+        card.style.setProperty("--pointer-y", "35%");
+      });
+
+      card.addEventListener("focusout", function () {
+        if (!card.contains(document.activeElement)) {
+          resetCardPointer();
+        }
+      });
+    });
+  }
+
+  /* =========================================================
+     ANIMATIONS D'APPARITION AU SCROLL
+     ========================================================= */
+
+  const revealItems = document.querySelectorAll(".reveal");
+
+  const staggerGroups = [
+    ".offer-grid",
+    ".process-grid",
+    ".build-steps",
+    ".config-grid",
+    ".portfolio-list"
+  ];
+
+  staggerGroups.forEach(function (selector) {
+    document.querySelectorAll(selector).forEach(function (group) {
+      const cards = group.querySelectorAll(":scope > .reveal");
+
+      cards.forEach(function (card, index) {
+        if (
+          !card.classList.contains("reveal-delay-1") &&
+          !card.classList.contains("reveal-delay-2")
+        ) {
+          card.style.setProperty(
+            "--reveal-delay",
+            Math.min(index * 115, 345) + "ms"
+          );
+        }
+      });
+    });
+  });
+
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    revealItems.forEach(function (item) {
+      item.classList.add("is-visible");
+    });
+  } else {
+    const observer = new IntersectionObserver(function (entries, currentObserver) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          currentObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.14,
+      rootMargin: "0px 0px -55px 0px"
+    });
+
+    revealItems.forEach(function (item) {
+      observer.observe(item);
+    });
+  }
+
+  /* =========================================================
+     PRÉREMPLISSAGE DU FORMULAIRE DE CONTACT
+     ========================================================= */
+
+  const projectSelect = document.getElementById("projet");
+
+  if (projectSelect) {
+    const projectKey = new URLSearchParams(window.location.search).get("projet");
+
+    const projectValues = {
+      "site-vitrine": "Site Vitrine",
+      "site-sur-mesure": "Site Sur-Mesure",
+      "refonte": "Refonte & Optimisation",
+      "pc-essential": "PC Essential",
+      "pc-performance": "PC Performance",
+      "pc-advanced": "PC Advanced"
+    };
+
+    if (projectKey && projectValues[projectKey]) {
+      projectSelect.value = projectValues[projectKey];
+
+      projectSelect.dispatchEvent(
+        new Event("change", { bubbles: true })
+      );
+    }
+  }
+
+  /* =========================================================
+     FORMULAIRE DE CONTACT — FORMSPREE
+     ========================================================= */
+
+  const form = document.getElementById("contact-form");
+
+  if (!form) return;
+
+  const successMessage = document.getElementById("form-success");
+  const formspreeUrl = "https://formspree.io/f/xvkraawp";
+
+  function setError(fieldId, message) {
+    const field = document.getElementById(fieldId);
+    const error = document.getElementById("erreur-" + fieldId);
+
+    if (!field || !error) return;
+
+    error.textContent = message;
+
+    const formGroup = field.closest(".form-group");
+
+    if (formGroup) {
+      formGroup.classList.toggle("invalid", Boolean(message));
+    }
+
+    field.setAttribute("aria-invalid", message ? "true" : "false");
+  }
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (successMessage) {
+      successMessage.textContent = "";
+      successMessage.classList.remove("is-error");
+    }
+
+    const nom = document.getElementById("nom").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const projet = document.getElementById("projet").value;
+    const message = document.getElementById("message").value.trim();
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    let valid = true;
+
+    if (nom.length < 2) {
+      setError("nom", "Merci d'indiquer votre nom.");
+      valid = false;
+    } else {
+      setError("nom", "");
+    }
+
+    if (!emailPattern.test(email)) {
+      setError("email", "Merci d'indiquer une adresse e-mail valide.");
+      valid = false;
+    } else {
+      setError("email", "");
+    }
+
+    if (!projet) {
+      setError("projet", "Merci de choisir un type de projet.");
+      valid = false;
+    } else {
+      setError("projet", "");
+    }
+
+    if (message.length < 10) {
+      setError("message", "Votre message doit contenir au moins 10 caractères.");
+      valid = false;
+    } else {
+      setError("message", "");
+    }
+
+    if (!valid) {
+      const firstInvalid = form.querySelector('[aria-invalid="true"]');
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+      }
+
+      return;
+    }
+
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    if (!submitButton) return;
+
+    const originalText = submitButton.innerHTML;
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Envoi en cours…";
+
+    try {
+      const response = await fetch(formspreeUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          nom: nom,
+          email: email,
+          projet: projet,
+          message: message
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("Formspree a refusé l'envoi.");
+      }
+
+      if (successMessage) {
+        successMessage.textContent =
+          "Merci " + nom +
+          " ! Votre message a bien été envoyé. Je vous répondrai rapidement.";
+      }
+
+      form.reset();
+
+      ["nom", "email", "projet", "message"].forEach(function (id) {
+        setError(id, "");
+      });
+
+    } catch (error) {
+      if (successMessage) {
+        successMessage.classList.add("is-error");
+        successMessage.textContent =
+          "L'envoi n'a pas abouti. Réessayez ou contactez-moi directement par e-mail.";
+      }
+
+    } finally {
+      submitButton.disabled = false;
+      submitButton.innerHTML = originalText;
+    }
+  });
+});
