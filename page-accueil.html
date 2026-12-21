@@ -24,6 +24,15 @@
   <link rel="icon" href="https://im-studio-pc.github.io/imstudio/images/icone.jpg" type="image/jpeg">
   <link rel="apple-touch-icon" href="https://im-studio-pc.github.io/imstudio/images/icone.jpg">
   <script src="script.js" defer></script>
+  <script type="application/ld+json">
+    {
+	  "@context": "https://schema.org",
+	  "@type": "WebSite",
+	  "name": "IM Studio",
+	  "alternateName": "IM Studio Belgique",
+	  "url": "https://im-studio-pc.github.io/imstudio/"
+	}
+   </script>
 </head>
 <body>
   <div class="reading-progress" aria-hidden="true"></div>
@@ -134,6 +143,7 @@
             <button type="submit" class="btn btn-primary">Envoyer le message <span>↗</span></button>
             <p class="form-success" id="form-success" role="status" aria-live="polite"></p>
           </form>
+		  <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
           <aside class="contact-aside reveal reveal-delay-1">
             <span class="aside-kicker">RESTONS EN CONTACT</span><h3>Un premier message peut tout lancer.</h3>
             <p>Vous préférez passer par vos réseaux ou m'envoyer directement un e-mail ? Retrouvez-moi ici.</p>
@@ -152,9 +162,19 @@
     <div class="container footer-main">
       <a class="brand footer-brand" href="page-accueil.html"><img src="images/icone.jpg" alt=""><span>IM <b>STUDIO</b></span></a>
       <p>Des idées bien pensées. Des réalisations bien construites.</p>
-      <nav class="footer-nav" aria-label="Navigation de pied de page"><a href="page-accueil.html">Accueil</a><a href="sites-web.html">Sites web</a><a href="pc-gaming.html">PC Gaming</a><a href="page-accueil.html#contact">Contact</a></nav>
+      <nav class="footer-nav" aria-label="Navigation de pied de page"><a href="page-accueil.html">Accueil</a><a href="sites-web.html">Sites web</a><a href="pc-gaming.html">PC Gaming</a><a href="page-accueil.html#contact">Contact</a><a href="conditions.html">Conditions</a><a href="confidentialite.html">Confidentialité</a></nav>
     </div>
     <div class="container footer-bottom"><span>© 2026 IM Studio · Belgique</span><a href="#navbar">Retour en haut ↑</a></div>
   </footer>
+  
+  <!-- Bandeau de consentement aux cookies -->
+  <div id="cookie-banner" class="cookie-banner" role="dialog" aria-live="polite" aria-label="Consentement aux cookies" hidden>
+  <p>Ce site n'utilise aucun cookie publicitaire ni traceur statistique. Seules des polices d'écriture (Google Fonts) sont chargées. <a href="confidentialite.html">En savoir plus</a></p>
+  <div class="cookie-actions">
+    <button type="button" id="cookie-decline" class="btn btn-ghost">Fermer</button>
+    <button type="button" id="cookie-accept" class="btn btn-primary">OK, compris</button>
+  </div>
+  </div>
+  
 </body>
 </html>

@@ -11,6 +11,32 @@ document.addEventListener("DOMContentLoaded", function () {
   const progressBar = document.querySelector(".reading-progress");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Bandeau de consentement cookies */
+  const cookieBanner = document.getElementById("cookie-banner");
+  const cookieAccept = document.getElementById("cookie-accept");
+  const cookieDecline = document.getElementById("cookie-decline");
+
+  if (cookieBanner && !localStorage.getItem("imstudio_cookie_notice")) {
+    cookieBanner.hidden = false;
+  }
+
+  function dismissCookieBanner(choice) {
+    localStorage.setItem("imstudio_cookie_notice", choice);
+    if (cookieBanner) cookieBanner.hidden = true;
+  }
+
+  if (cookieAccept) {
+    cookieAccept.addEventListener("click", function () {
+      dismissCookieBanner("accepted");
+    });
+  }
+
+  if (cookieDecline) {
+    cookieDecline.addEventListener("click", function () {
+      dismissCookieBanner("dismissed");
+    });
+  }
+
   /* Effet glass renforcé après le début du défilement */
   function updateScrollUI() {
     const scrollTop = window.scrollY || document.documentElement.scrollTop;

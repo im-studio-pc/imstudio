@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://im-studio-pc.github.io/imstudio/sitemap.xml
