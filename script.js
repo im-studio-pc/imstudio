@@ -215,6 +215,73 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* =========================================================
+     FOND TOPOGRAPHIQUE — décalage fluide des lignes au scroll
+     (pc-gaming.html, section #configurations)
+     ========================================================= */
+
+  const topoSection = document.querySelector(".config-section");
+  const topoLayers = topoSection ? topoSection.querySelectorAll(".topo-layer") : [];
+
+  if (topoSection && topoLayers.length && !reduceMotion) {
+    let topoTicking = false;
+    let currentProgress = 0.5;
+    let targetProgress = 0.5;
+    let topoAnimating = false;
+
+    function computeTopoTarget() {
+      const rect = topoSection.getBoundingClientRect();
+      const viewport = window.innerHeight || document.documentElement.clientHeight;
+      const raw = (viewport - rect.top) / (viewport + rect.height);
+      targetProgress = Math.max(0, Math.min(1, raw));
+    }
+
+    function paintTopo() {
+      /* Interpolation douce vers la cible pour un mouvement fluide */
+      currentProgress += (targetProgress - currentProgress) * 0.12;
+
+      topoLayers.forEach(function (layer) {
+        const speed = parseFloat(layer.getAttribute("data-topo-speed")) || 0;
+        const offset = (currentProgress - 0.5) * speed;
+        const x = offset * 0.6;
+        const y = offset;
+        const rotate = offset * 0.035;
+        layer.style.transform =
+          "translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px) rotate(" + rotate.toFixed(3) + "deg)";
+      });
+
+      if (Math.abs(targetProgress - currentProgress) > 0.0008) {
+        window.requestAnimationFrame(paintTopo);
+      } else {
+        topoAnimating = false;
+      }
+    }
+
+    function startTopo() {
+      topoTicking = false;
+      computeTopoTarget();
+
+      if (!topoAnimating) {
+        topoAnimating = true;
+        window.requestAnimationFrame(paintTopo);
+      }
+    }
+
+    function requestTopoUpdate() {
+      if (!topoTicking) {
+        topoTicking = true;
+        window.requestAnimationFrame(startTopo);
+      }
+    }
+
+    window.addEventListener("scroll", requestTopoUpdate, { passive: true });
+    window.addEventListener("resize", requestTopoUpdate, { passive: true });
+
+    computeTopoTarget();
+    currentProgress = targetProgress;
+    requestTopoUpdate();
+  }
+
+  /* =========================================================
      PRÉREMPLISSAGE DU FORMULAIRE DE CONTACT
      ========================================================= */
 
